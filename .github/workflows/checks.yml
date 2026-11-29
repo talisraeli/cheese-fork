@@ -28,3 +28,4 @@ jobs:
             - run: pnpm fmt:check
             - run: pnpm typecheck
             - run: pnpm test
+            - run: python3 -m unittest discover -s ci/tests
