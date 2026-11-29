@@ -28,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT / "catalog-en"
+SEMESTERS_PATH = ROOT / "data" / "semesters.js"
 
 BATCH_URL = (
     "https://portalex.technion.ac.il/sap/opu/odata/sap/Z_CM_EV_CDIR_DATA_SRV/$batch?sap-client=700"
@@ -353,15 +354,24 @@ def fetch_buildings(year: int, semester: int) -> dict:
     return buildings
 
 
+def available_semesters(path: Path = SEMESTERS_PATH) -> list:
+    """The semesters the site offers, from availableSemesters in data/semesters.js.
+
+    Keys ending with _ are semesters that aren't published yet, and are left out.
+    """
+    match = re.search(r"\bvar availableSemesters = ([^;]*);\n", path.read_text(encoding="utf-8"))
+    if not match:
+        raise RuntimeError(f"availableSemesters not found in {path}")
+    return [key for key in json.loads(match.group(1)) if not key.endswith("_")]
+
+
 def offered_semesters() -> list:
-    """The semesters both the fetcher updates and index.html offers, as (year, SAP semester)."""
+    """The semesters both the fetcher updates and the site offers, as (year, SAP semester)."""
     request = urllib.request.Request(LAST_SEMESTERS_URL, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
         last_semesters = json.load(response)
 
-    index_html = (ROOT / "index.html").read_text(encoding="utf-8")
-    match = re.search(r"\bvar availableSemesters = ([^;]*);\n", index_html)
-    available = [key for key in json.loads(match.group(1)) if not key.endswith("_")]
+    available = available_semesters()
 
     result = []
     for item in last_semesters:
