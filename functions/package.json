@@ -6,7 +6,7 @@
   "main": "build/index.js",
   "license": "GPLV3",
   "engines": {
-    "node": "22"
+    "node": "24"
   },
   "scripts": {
     "build": "tsc -p ."

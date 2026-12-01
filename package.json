@@ -5,6 +5,9 @@
   "type": "module",
   "main": "src/entries/cheesefork.ts",
   "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
