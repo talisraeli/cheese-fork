@@ -14,8 +14,7 @@
             "hosting-public",
             "predeploy.js",
             "src",
-            "tsconfig.json",
-            "pnpm-workspace.yaml"
+            "tsconfig.json"
         ],
         "predeploy": ["pnpm build", "pnpm --dir functions run build", "node functions/predeploy.js"]
     },
