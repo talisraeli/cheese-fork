@@ -8,14 +8,7 @@
     "functions": {
         "source": "functions",
         "runtime": "nodejs24",
-        "ignore": [
-            "node_modules",
-            "*.local",
-            "hosting-public",
-            "predeploy.js",
-            "src",
-            "tsconfig.json"
-        ],
+        "ignore": ["node_modules", "*.local", "hosting-public", "predeploy.js", "src", "tsconfig.json"],
         "predeploy": ["pnpm build", "pnpm --dir functions run build", "node functions/predeploy.js"]
     },
     "hosting": {
