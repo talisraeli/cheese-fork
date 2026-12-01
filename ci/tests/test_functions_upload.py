@@ -19,6 +19,11 @@ class FunctionsUploadTest(unittest.TestCase):
                 self.assertTrue((ROOT / "functions" / name).is_file())
                 self.assertEqual([p for p in ignored if fnmatch(name, p)], [])
 
+    def test_the_functions_framework_is_a_direct_dependency(self):
+        # The cloud build refuses a pnpm project that only gets it through another package.
+        package = json.loads((ROOT / "functions" / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("@google-cloud/functions-framework", package["dependencies"])
+
 
 if __name__ == "__main__":
     unittest.main()
