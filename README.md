@@ -14,7 +14,7 @@ remain in their source language.
 
 ## Development
 
-The site is built with [Vite+](https://viteplus.dev) (`vite-plus`), with Node.js 24.11 or
+The site is built with [Vite+](https://viteplus.dev) (`vite-plus`), with Node.js 26 or
 later and [pnpm](https://pnpm.io) (the version in `packageManager` of `package.json`). The
 sources in `src/` are strict TypeScript modules, bundled as classic scripts (IIFE) in ES2017,
 which the pages load from `dist/` with `<script>` tags. The build only strips
