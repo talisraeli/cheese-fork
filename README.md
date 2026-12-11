@@ -2,15 +2,17 @@
 
 ![logo](logo.png)
 
-A scheduling helper web application for Technion students.
+A Technion course scheduler, extended from Michael Maltsev's [CheeseFork](https://github.com/michael-maltsev/cheese-fork) by [Tal Israeli](https://github.com/talisraeli).
 
-Use the language selector to switch between Hebrew and English. You can also open
-`?lang=en` or `?lang=he`; an explicit URL language takes priority over the saved
-browser preference. Hebrew remains the default. Switching languages reloads the
-page while retaining its other URL parameters and fragment.
+**Live site:** https://cf.talisrae.li · **API docs:** [docs/API.md](docs/API.md)
 
-Course names, syllabuses, staff names, catalog notes, and existing histogram images
-remain in their source language.
+## What's new in CheeseFork²
+
+- **Public REST API** on Firebase Functions: manage your schedule from scripts, with per-user API keys stored only as hashes and a limit of 60 requests a minute.
+- **Calendar sync:** a per-user iCalendar feed that Outlook can subscribe to, updated whenever the schedule changes.
+- **Hebrew, English and Arabic** interfaces.
+- **Multi-step undo and redo**, and import from the original CheeseFork.
+- Rebuilt as strict TypeScript modules with Vite+, tested with Vitest, and deployed to Azure Static Web Apps by GitHub Actions.
 
 ## Development
 
