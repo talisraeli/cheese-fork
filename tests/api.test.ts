@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 
 import { createApi } from '../functions/src/lib/api.ts';
+import { parseAllowedOrigins, corsOriginHeaders } from '../functions/src/lib/cors.ts';
 import { Catalog, catalogUrl, parseCatalog, createCatalogLoader } from '../functions/src/lib/catalog.ts';
 import { generateApiKey, hashApiKey, apiKeyHint, apiKeyFromHeaders } from '../functions/src/lib/keys.ts';
 import { DELETE, documentPath } from '../functions/src/lib/schedule.ts';
@@ -881,4 +882,21 @@ test('conflicts list the overlapping lessons and custom events of a layer', asyn
 
     body = (await call('GET', base + '/conflicts', undefined, { layer: 'layer1700000000' })).body;
     assert.deepEqual(body, { semester: SEMESTER, layer: 'layer1700000000', conflicts: [] });
+});
+
+test('any origin may call the API, unless API_ALLOWED_ORIGINS lists the allowed ones', () => {
+    assert.equal(parseAllowedOrigins(undefined), null);
+    assert.equal(parseAllowedOrigins(' , '), null);
+    assert.equal(parseAllowedOrigins('https://a.test,*'), null);
+    assert.deepEqual(corsOriginHeaders(null, 'https://a.test'), { 'Access-Control-Allow-Origin': '*' });
+
+    const allowed = parseAllowedOrigins('https://a.test/, https://b.test');
+    assert.deepEqual(allowed, ['https://a.test', 'https://b.test']);
+    assert.deepEqual(corsOriginHeaders(allowed, 'https://b.test'), {
+        Vary: 'Origin',
+        'Access-Control-Allow-Origin': 'https://b.test'
+    });
+    // Not on the list, or not from a browser: no permission is given.
+    assert.deepEqual(corsOriginHeaders(allowed, 'https://evil.test'), { Vary: 'Origin' });
+    assert.deepEqual(corsOriginHeaders(allowed, undefined), { Vary: 'Origin' });
 });
