@@ -5,7 +5,7 @@ import { firestoreAuthenticatedUserDoc, firestoreSave, localStorageSaveFailed } 
 import { savedSessionChangesSave } from './history.js';
 import { layerLessonsKey, sessionExtraLayerIds } from './layers.js';
 import { state } from './state.js';
-import { escapeHtml, metadataDisplayValue, sourceText } from './util.js';
+import { metadataDisplayValue, sourceText } from './util.js';
 
 export function shouldEnableMetadataDiff() {
     // Only enable the feature for last four semesters.
@@ -246,9 +246,7 @@ export function getPrettyMetadataDiff(): JQuery {
     } else {
         result = $('<div>');
 
-        const explanation = escapeHtml(CheeseI18n.t('shell.changes.explanation'));
-
-        result.html(explanation);
+        result.text(CheeseI18n.t('shell.changes.explanation'));
     }
 
     return result;

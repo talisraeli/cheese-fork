@@ -427,6 +427,26 @@ for (const [scriptLanguage, pageLanguage, expectedLanguage] of [
     });
 }
 
+test('the injected sharing table shows a course name from the grades page as text, never as markup', async () => {
+    const hostile = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
+    const courseMarkup =
+        '<a class="ga-course" data-sem="01/2026" href="/contentEng.aspx?course=1040001">1 1040001 ' +
+        hostile.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+        '</a>';
+    const { dom, window } = createGradesPage('en', 'he', courseMarkup);
+    try {
+        loadSharingScript(dom);
+        await new Promise(resolve => setImmediate(resolve));
+        const region = window.document.querySelector<HTMLElement>('#cheesefork-histogram-sharing')!;
+        const row = region.querySelector<HTMLElement>('tr.grabber_course_202601_01040001')!;
+        assert.ok(row);
+        assert.equal(row.children[2].textContent, hostile);
+        assert.equal(region.querySelector('img, script, [onerror]'), null);
+    } finally {
+        dom.window.close();
+    }
+});
+
 test('the injected English sharing table translates statuses from an offline grades response', async () => {
     const courseMarkup =
         '<a class="ga-course" data-sem="01/2026" href="/contentEng.aspx?course=1040001">1 1040001 Synthetic Course</a>';
