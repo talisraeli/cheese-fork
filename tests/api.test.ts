@@ -187,6 +187,34 @@ test('requests need a valid API key', async () => {
     assert.equal(response.body.error.code, 'invalid_api_key');
 });
 
+test('an unknown API key is looked up once a minute, and a new key works at once', async () => {
+    let time = 0;
+    const { store, api } = setup({ now: () => time });
+    const lookups: string[] = [];
+    const findKeyOwner = store.findKeyOwner;
+    store.findKeyOwner = async hash => {
+        lookups.push(hash);
+        return findKeyOwner(hash);
+    };
+    const request = (key: string) =>
+        api({ method: 'GET', path: base + '/courses', query: {}, headers: { authorization: 'Bearer ' + key } });
+
+    const unknown = generateApiKey();
+    for (let i = 0; i < 3; i++) {
+        assert.equal((await request(unknown)).body.error.code, 'invalid_api_key');
+    }
+    assert.equal(lookups.length, 1);
+
+    time += 61 * 1000;
+    assert.equal((await request(unknown)).status, 401);
+    assert.equal(lookups.length, 2);
+
+    // Keys are random, but a key that is created later must not stay refused.
+    store.keys[hashApiKey(unknown)] = 'user1';
+    time += 61 * 1000;
+    assert.equal((await request(unknown)).status, 200);
+});
+
 test('unknown paths and methods are rejected', async () => {
     const { call } = setup();
     assert.equal((await call('GET', '/v1/nothing')).status, 404);
