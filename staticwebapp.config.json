@@ -1,7 +1,9 @@
 {
     "$schema": "https://json.schemastore.org/staticwebapp.config.json",
     "globalHeaders": {
-        "Access-Control-Allow-Origin": "*"
+        "Access-Control-Allow-Origin": "*",
+        "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+        "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' https://www.gstatic.com https://www.googletagmanager.com https://negishot.co.il; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: https:; connect-src 'self' https: wss:; frame-src https:; font-src 'self' data:"
     },
     "mimeTypes": {
         ".webmanifest": "application/manifest+json"

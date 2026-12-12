@@ -83,6 +83,10 @@ test('out/ holds the Azure Static Web Apps configuration, which keeps the header
         const config = JSON.parse(fs.readFileSync(path.join(outDir, 'staticwebapp.config.json'), 'utf8'));
         // Other sites read the site's files, as they could from GitHub Pages.
         assert.equal(config.globalHeaders['Access-Control-Allow-Origin'], '*');
+        // Enforced: only what no page needs. The stricter policy is report-only until the inline
+        // handlers and document.write of the catalog loader are gone.
+        assert.equal(config.globalHeaders['Content-Security-Policy'], "object-src 'none'; base-uri 'self'");
+        assert.match(config.globalHeaders['Content-Security-Policy-Report-Only'], /^default-src 'self';/);
         assert.equal(config.mimeTypes['.webmanifest'], 'application/manifest+json');
     });
 }, 60000);
