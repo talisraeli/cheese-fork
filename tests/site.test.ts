@@ -83,6 +83,8 @@ test('out/ holds the Azure Static Web Apps configuration, which keeps the header
         const config = JSON.parse(fs.readFileSync(path.join(outDir, 'staticwebapp.config.json'), 'utf8'));
         // Other sites read the site's files, as they could from GitHub Pages.
         assert.equal(config.globalHeaders['Access-Control-Allow-Origin'], '*');
+        assert.equal(config.globalHeaders['X-Content-Type-Options'], 'nosniff');
+        assert.equal(config.globalHeaders['Referrer-Policy'], 'strict-origin-when-cross-origin');
         assert.equal(config.mimeTypes['.webmanifest'], 'application/manifest+json');
     });
 }, 60000);
