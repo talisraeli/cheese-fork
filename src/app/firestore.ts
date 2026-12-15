@@ -79,6 +79,6 @@ export function firestoreUserDoc(userId: string): firebaseCompat.firestore.Docum
 }
 
 export function firestoreDisplayNameDecode(displayName: string) {
-    // For some reason, the ' symbol is encoded as &#39;.
-    return displayName.replace('&#39;', "'");
+    // For some reason, the ' symbol is encoded as &#39;. A name can have several of them.
+    return displayName.replace(/&#39;/g, "'");
 }
