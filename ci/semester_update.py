@@ -4,6 +4,15 @@ from pathlib import Path
 
 import requests
 
+# Seconds to wait for each request, so that a stalled server fails the job instead of hanging it.
+REQUEST_TIMEOUT = 30
+
+
+def get_json(url: str):
+    response = requests.get(url, timeout=REQUEST_TIMEOUT)
+    response.raise_for_status()
+    return response.json()
+
 
 def get_last_semesters():
     latest_semesters_url = (
@@ -13,8 +22,8 @@ def get_last_semesters():
         "https://michael-maltsev.github.io/technion-sap-info-fetcher/last_semesters.json"
     )
 
-    latest_semesters = requests.get(latest_semesters_url).json()
-    sap_semesters_response = requests.get(sap_semesters_url).json()
+    latest_semesters = get_json(latest_semesters_url)
+    sap_semesters_response = get_json(sap_semesters_url)
 
     sap_semesters = {}
     for sap_semester in sap_semesters_response:
