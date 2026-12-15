@@ -210,8 +210,35 @@ class Catalog {
     }
 }
 
+function catalogUnavailable() {
+    return new ApiError(502, 'catalog_unavailable', 'The course catalog could not be loaded, try again later.');
+}
+
 function createCatalogLoader(fetchImpl: Fetch, now: () => number) {
     const cache = new Map<string, { time: number; catalog: Catalog }>();
+    // Downloads in progress, so that concurrent requests for a semester share one download and
+    // one course manager instead of each building their own.
+    const loading = new Map<string, Promise<Catalog>>();
+
+    // A network error or a timeout (see fetch.ts) is the catalog's host failing.
+    async function download(semester: string): Promise<Catalog> {
+        const response = await fetchImpl(catalogUrl(semester)).catch(() => {
+            throw catalogUnavailable();
+        });
+        if (response.status === 404 || response.status === 403) {
+            throw new ApiError(404, 'semester_not_found', 'No course catalog for semester ' + semester + '.');
+        }
+        if (!response.ok) {
+            throw catalogUnavailable();
+        }
+        const text = await response.text().catch(() => {
+            throw catalogUnavailable();
+        });
+
+        const catalog = new Catalog(semester, parseCatalog(text));
+        cache.set(semester, { time: now(), catalog: catalog });
+        return catalog;
+    }
 
     return async function loadCatalog(semester: string): Promise<Catalog> {
         const cached = cache.get(semester);
@@ -219,17 +246,12 @@ function createCatalogLoader(fetchImpl: Fetch, now: () => number) {
             return cached.catalog;
         }
 
-        const response = await fetchImpl(catalogUrl(semester));
-        if (response.status === 404 || response.status === 403) {
-            throw new ApiError(404, 'semester_not_found', 'No course catalog for semester ' + semester + '.');
+        let pending = loading.get(semester);
+        if (!pending) {
+            pending = download(semester).finally(() => loading.delete(semester));
+            loading.set(semester, pending);
         }
-        if (!response.ok) {
-            throw new ApiError(502, 'catalog_unavailable', 'The course catalog could not be loaded, try again later.');
-        }
-
-        const catalog = new Catalog(semester, parseCatalog(await response.text()));
-        cache.set(semester, { time: now(), catalog: catalog });
-        return catalog;
+        return pending;
     };
 }
 

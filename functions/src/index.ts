@@ -11,6 +11,7 @@ import { createSemestersLoader } from './lib/semesters.ts';
 import { createFirestoreStore } from './lib/firestore-store.ts';
 import { generateApiKey, hashApiKey, apiKeyHint } from './lib/keys.ts';
 import { createRateLimiter } from './lib/rate-limit.ts';
+import { fetchWithTimeout } from './lib/fetch.ts';
 
 initializeApp();
 setGlobalOptions({ maxInstances: 10 });
@@ -19,8 +20,8 @@ const db = getFirestore();
 
 const handleApiRequest = createApi({
     store: createFirestoreStore(db, getAuth()),
-    loadCatalog: createCatalogLoader(fetch, Date.now),
-    loadSemesters: createSemestersLoader(fetch, Date.now),
+    loadCatalog: createCatalogLoader(fetchWithTimeout(), Date.now),
+    loadSemesters: createSemestersLoader(fetchWithTimeout(), Date.now),
     nowSeconds: () => Math.round(Date.now() / 1000),
     logError: error => logger.error(error)
 });

@@ -446,6 +446,62 @@ test('catalog files are located and parsed like in index.html', async () => {
     await assert.rejects(missing('209901'), { code: 'semester_not_found' });
 });
 
+test('concurrent catalog loads share one download, and an unreachable host is a 502', async () => {
+    const catalogText = 'var courses_from_rishum = ' + JSON.stringify(catalogCourses()) + ';';
+    let fetches = 0;
+    let release = () => {};
+    const gate = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    const loadCatalog = createCatalogLoader(
+        async () => {
+            fetches++;
+            await gate;
+            return { ok: true, status: 200, text: async () => catalogText };
+        },
+        () => 0
+    );
+    const first = loadCatalog(SEMESTER);
+    const second = loadCatalog(SEMESTER);
+    release();
+    assert.equal(await first, await second);
+    assert.equal(fetches, 1);
+
+    // A network error or a timeout, then a retry once the host is back.
+    let down = true;
+    let attempts = 0;
+    const flaky = createCatalogLoader(
+        async () => {
+            attempts++;
+            if (down) {
+                throw new Error('The operation was aborted due to timeout');
+            }
+            return { ok: true, status: 200, text: async () => catalogText };
+        },
+        () => 0
+    );
+    await assert.rejects(flaky(SEMESTER), { code: 'catalog_unavailable' });
+    down = false;
+    assert.equal((await flaky(SEMESTER)).name(COURSE), 'Course Alpha');
+    assert.equal(attempts, 2);
+});
+
+test('concurrent semester list loads share one download', async () => {
+    const html = fs.readFileSync(path.join(import.meta.dirname, '..', 'data', 'semesters.js'), 'utf8');
+    let fetches = 0;
+    const load = createSemestersLoader(
+        asFetch(async () => {
+            fetches++;
+            await new Promise(resolve => setTimeout(resolve, 10));
+            return { ok: true, text: async () => html };
+        }),
+        () => 0
+    );
+    const [first, second] = await Promise.all([load(), load()]);
+    assert.deepEqual(first, second);
+    assert.equal(fetches, 1);
+});
+
 test('early semesters are saved in the user document', () => {
     assert.equal(documentPath('u', '201701'), 'users/u');
     assert.equal(documentPath('u', '202601'), 'users/u/semesters/202601');

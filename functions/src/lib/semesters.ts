@@ -44,13 +44,12 @@ async function fetchFirst(fetchImpl: Fetch, urls: string[]) {
 }
 
 function createSemestersLoader(fetchImpl: Fetch, now: () => number, urls?: string[]) {
-    let cached: { time: number; semesters: Record<string, { start: string; end: string }> } | null = null;
+    type Semesters = Record<string, { start: string; end: string }>;
+    let cached: { time: number; semesters: Semesters } | null = null;
+    // A load in progress, shared by concurrent requests.
+    let loading: Promise<Semesters> | null = null;
 
-    return async function loadSemesters() {
-        if (cached && now() - cached.time < CACHE_MS) {
-            return cached.semesters;
-        }
-
+    async function load(): Promise<Semesters> {
         let semesters;
         try {
             semesters = parseSemesters(await fetchFirst(fetchImpl, urls || SITE_URLS));
@@ -67,6 +66,18 @@ function createSemestersLoader(fetchImpl: Fetch, now: () => number, urls?: strin
 
         cached = { time: now(), semesters: semesters };
         return semesters;
+    }
+
+    return async function loadSemesters() {
+        if (cached && now() - cached.time < CACHE_MS) {
+            return cached.semesters;
+        }
+        if (!loading) {
+            loading = load().finally(() => {
+                loading = null;
+            });
+        }
+        return loading;
     };
 }
 
