@@ -1,14 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Saved schedules. Readable by anyone so that shared schedule links (?uid=) work.
+    // Saved schedules. Readable by anyone so that shared schedule links (?uid=) work. A user
+    // writes only their own documents. The documents' fields depend on the semester's courses
+    // and layers, so they aren't listed here, but a document is limited to a sane number of
+    // fields (Firestore itself limits it to 1 MiB), and a user can have a semester document
+    // only for a semester id (six digits, like 202601), not for any id.
     match /users/{uid} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && scheduleDocumentValid();
 
       match /semesters/{semester} {
         allow read: if true;
-        allow write: if request.auth != null && request.auth.uid == uid;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && semester.matches('[0-9]{6}')
+          && scheduleDocumentValid();
+      }
+
+      function scheduleDocumentValid() {
+        return request.resource.data.keys().size() <= 1000;
       }
     }
 
