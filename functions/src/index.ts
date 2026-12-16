@@ -11,6 +11,7 @@ import { createSemestersLoader } from './lib/semesters.ts';
 import { createFirestoreStore } from './lib/firestore-store.ts';
 import { generateApiKey, hashApiKey, apiKeyHint } from './lib/keys.ts';
 import { createRateLimiter } from './lib/rate-limit.ts';
+import { parseAllowedOrigins, corsOriginHeaders } from './lib/cors.ts';
 
 initializeApp();
 setGlobalOptions({ maxInstances: 10 });
@@ -26,9 +27,12 @@ const handleApiRequest = createApi({
 });
 
 // The schedule API, authenticated with a personal API key. See docs/API.md.
+const allowedOrigins = parseAllowedOrigins(process.env.API_ALLOWED_ORIGINS);
+
 export const api = onRequest({ cors: false }, async (req, res) => {
-    // Keys are sent in a header, never as cookies, so any origin may call the API.
-    res.set('Access-Control-Allow-Origin', '*');
+    // Keys are sent in a header, never as cookies, so any origin may call the API, unless
+    // API_ALLOWED_ORIGINS limits them.
+    res.set(corsOriginHeaders(allowedOrigins, req.headers.origin));
     res.set('Access-Control-Allow-Headers', 'Authorization, X-API-Key, Content-Type');
     res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.set('Access-Control-Expose-Headers', 'RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After');
