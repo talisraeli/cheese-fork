@@ -20,6 +20,7 @@
   "author": "",
   "license": "GPLV3",
   "devDependencies": {
+    "@microsoft/clarity": "^1.0.2",
     "@oxc-project/types": "0.159.0",
     "@types/bootstrap": "^4.6.6",
     "@types/jquery": "^3.5.34",

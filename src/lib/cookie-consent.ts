@@ -1,11 +1,15 @@
-// Google Analytics (through Google Tag Manager) is loaded only after the visitor allows it.
-// Until then, gtag() calls are dropped, so nothing is queued and sent later.
+// Google Analytics (through Google Tag Manager) and Microsoft Clarity are loaded only after the visitor
+// allows it. Until then, gtag() calls are dropped, so nothing is queued and sent later.
+import Clarity from '@microsoft/clarity';
+
 type Choice = 'granted' | 'denied';
 
 const storageKey = 'cheesefork.analyticsConsent';
+const clarityProjectId = 'zusdyuzrqj';
 const gtmUrl = 'https://www.googletagmanager.com/gtm.js?id=GTM-5QHXJDHX';
 let granted = false;
 let scriptLoaded = false;
+let clarityLoaded = false;
 let banner: HTMLDivElement | null = null;
 
 window.dataLayer = window.dataLayer || [];
@@ -60,6 +64,11 @@ function enableAnalytics(): void {
         script.src = gtmUrl;
         (document.head || document.documentElement).appendChild(script);
     }
+    if (!clarityLoaded) {
+        clarityLoaded = true;
+        Clarity.init(clarityProjectId);
+    }
+    Clarity.consentV2({ ad_Storage: 'denied', analytics_Storage: 'granted' });
 }
 
 function deleteAnalyticsCookies(): void {
@@ -88,6 +97,10 @@ function disableAnalytics(): void {
     if (granted) {
         push('consent', 'update', { analytics_storage: 'denied' });
         granted = false;
+    }
+    if (clarityLoaded) {
+        // Clarity then stops tracking and clears its cookies.
+        Clarity.consent(false);
     }
     deleteAnalyticsCookies();
 }
@@ -185,8 +198,6 @@ if (document.readyState === 'loading') {
 } else {
     init();
 }
-
-export {};
 
 window.CheeseCookieConsent = {
     show: showBanner,
