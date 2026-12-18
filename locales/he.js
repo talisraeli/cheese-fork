@@ -26,7 +26,7 @@ CheeseI18n.addMessages('he', {
     'consent.accept': 'אישור',
     'consent.decline': 'דחייה',
     'consent.message':
-        'CheeseFork² מבקש להשתמש ב-Google Analytics כדי ללמוד איך משתמשים באתר. Google Analytics שומר עוגיות בדפדפן שלכם, והוא מופעל רק אם תאשרו. האתר עובד בדיוק אותו הדבר בכל מקרה.',
+        'CheeseFork² מבקש להשתמש ב-Google Analytics וב-Microsoft Clarity כדי ללמוד איך משתמשים באתר. שניהם שומרים עוגיות בדפדפן שלכם, ו-Clarity גם מקליט הפעלות באופן אנונימי (לחיצות וגלילה). הם מופעלים רק אם תאשרו. האתר עובד בדיוק אותו הדבר בכל מקרה.',
     'consent.privacy': 'מדיניות פרטיות',
     'consent.settings': 'הגדרות עוגיות',
     'consent.title': 'עוגיות וניתוח שימוש',
