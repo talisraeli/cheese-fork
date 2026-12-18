@@ -26,7 +26,7 @@ CheeseI18n.addMessages('en', {
     'consent.accept': 'Allow analytics',
     'consent.decline': 'Decline',
     'consent.message':
-        'CheeseFork² would like to use Google Analytics to learn how the site is used. Google Analytics sets cookies in your browser, and it is turned on only if you allow it. The site works the same either way.',
+        'CheeseFork² would like to use Google Analytics and Microsoft Clarity to learn how the site is used. Both set cookies in your browser, and Clarity also records anonymized sessions (clicks and scrolling). They are turned on only if you allow it. The site works the same either way.',
     'consent.privacy': 'Privacy policy',
     'consent.settings': 'Cookie settings',
     'consent.title': 'Cookies and analytics',

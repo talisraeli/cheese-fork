@@ -10,7 +10,7 @@ CheeseFork² is a static website. There is no CheeseFork²-operated server that 
 
 - You can use CheeseFork² without an account. Your schedule is then stored only in your browser.
 - Signing in is optional. It enables syncing your schedule across devices, sharing it with a link, and a hosted iCalendar link.
-- The site uses Google Analytics only if you allow it.
+- The site uses Google Analytics and Microsoft Clarity only if you allow it.
 - The site includes the Negishot accessibility widget, which remembers your accessibility settings and reports which of its tools are used.
 - CheeseFork² does not collect course feedback. The "הצג חוות דעת" button shows the course's feedback from the original CheeseFork.
 - Schedules and iCalendar files you share are visible to anyone who has the link.
@@ -76,9 +76,11 @@ The extracted data is sent from your browser directly to the GitHub API and comm
 
 ## 8. Analytics
 
-CheeseFork² can use Google Analytics on the main site, the histogram sharing page, and the embeddable histogram widget, but only after you allow it. On your first visit, a cookie notice asks whether to allow analytics. Until you choose "Allow analytics", Google Tag Manager and Google Analytics are not loaded and no analytics data is sent. Your choice is kept in your browser's local storage, and you can change it at any time with the "Cookie settings" link at the bottom of the page. Withdrawing consent stops analytics and removes the Google Analytics cookies from the site. The embeddable histogram widget never shows the notice; it follows the choice you made on the main site, when your browser makes it available to the widget, and otherwise does not load analytics.
+CheeseFork² can use Google Analytics and Microsoft Clarity on the main site, the histogram sharing page, and the embeddable histogram widget, but only after you allow it. On your first visit, a cookie notice asks whether to allow analytics. Until you choose "Allow analytics", Google Tag Manager, Google Analytics, and Microsoft Clarity are not loaded and no analytics data is sent. Your choice is kept in your browser's local storage, and you can change it at any time with the "Cookie settings" link at the bottom of the page. Withdrawing consent stops analytics and removes the Google Analytics cookies from the site and tells Microsoft Clarity to stop tracking. The embeddable histogram widget never shows the notice; it follows the choice you made on the main site, when your browser makes it available to the widget, and otherwise does not load analytics.
 
 When allowed, Google Analytics collects information such as the pages you visit, your browser and device type, approximate location derived from your IP address, and interaction events (for example, which navigation buttons or popup options were clicked). Google Analytics sets cookies in your browser for this purpose.
+
+Microsoft Clarity (project ID zusdyuzrqj) records how you use the page, such as clicks, scrolling, and session replays, with page text and inputs masked according to Clarity's defaults, along with device and browser information and approximate location. It sets its own cookies (such as `_clck` and `_clsk`). Microsoft's privacy statement is available at https://privacy.microsoft.com/privacystatement.
 
 CheeseFork² does not send your name, email, user ID, or schedule contents to Google Analytics. You can also block Google Analytics with a content blocker or with Google's opt-out browser add-on. Google's own privacy policy is available at https://policies.google.com/privacy.
 
