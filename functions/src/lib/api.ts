@@ -585,6 +585,15 @@ function matchRoute(routes: Route[], method: string, pathname: string) {
 // used to lock out other users. Keys are 256-bit random values, so guessing them is hopeless.
 const DEFAULT_USER_LIMIT = { limit: 60, windowMs: 60 * 1000 };
 
+// Keys that the store didn't know are remembered for a short time, so that a client that
+// keeps sending a revoked or wrong key doesn't cost a Firestore read per request. Only
+// unknown keys are cached, so a new key works at once. Keys are random, so a key that
+// doesn't exist now won't be created later. It doesn't help against many different keys,
+// which only a limit that doesn't depend on the key could, and such a limit would let one
+// client lock out the others.
+const UNKNOWN_KEY_TTL_MS = 60 * 1000;
+const UNKNOWN_KEY_MAX_ENTRIES = 1000;
+
 function tooManyRequests(message: string) {
     return new ApiError(429, 'rate_limited', message);
 }
@@ -597,6 +606,29 @@ function createApi(deps: ApiDeps): (request: ApiRequest) => Promise<ApiResponse>
         Object.assign({ now: deps.now }, DEFAULT_USER_LIMIT, deps.userLimit) as RateLimitOptions
     );
 
+    const now = deps.now || Date.now;
+    const unknownKeys = new Map<string, number>();
+
+    // The owner of a key hash, or null if there's none.
+    async function findOwner(hash: string): Promise<string | null> {
+        const expiresAt = unknownKeys.get(hash);
+        if (expiresAt !== undefined) {
+            if (now() < expiresAt) {
+                return null;
+            }
+            unknownKeys.delete(hash);
+        }
+        const uid = await deps.store.findKeyOwner(hash);
+        if (!uid) {
+            if (unknownKeys.size >= UNKNOWN_KEY_MAX_ENTRIES) {
+                // Map keeps insertion order, so the first entry is the oldest.
+                unknownKeys.delete(unknownKeys.keys().next().value as string);
+            }
+            unknownKeys.set(hash, now() + UNKNOWN_KEY_TTL_MS);
+        }
+        return uid;
+    }
+
     async function authenticate(request: ApiRequest): Promise<string> {
         const key = apiKeyFromHeaders(request.headers);
         if (!key) {
@@ -606,7 +638,7 @@ function createApi(deps: ApiDeps): (request: ApiRequest) => Promise<ApiResponse>
                 'Send your API key in the Authorization header: "Bearer <key>".'
             );
         }
-        const uid = looksLikeApiKey(key) ? await deps.store.findKeyOwner(hashApiKey(key)) : null;
+        const uid = looksLikeApiKey(key) ? await findOwner(hashApiKey(key)) : null;
         if (!uid) {
             throw new ApiError(401, 'invalid_api_key', 'The API key is invalid or was revoked.');
         }
