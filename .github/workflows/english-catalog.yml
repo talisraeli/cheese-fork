@@ -25,12 +25,12 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@v7
-            - name: Set up Python
-              uses: actions/setup-python@v7
-              with:
-                  python-version: '3.x'
+            # setup-python can't unpack Python on a Windows runner without PowerShell 7, so the job
+            # uses the Python 3 that's installed on the runner. The script needs only the standard library.
             - name: Fetch the English catalog
-              run: python -u ./ci/english_catalog.py
+              run: |
+                  python --version
+                  python -u ./ci/english_catalog.py
             - name: Commit and push files
               run: |
                   git config --local user.email "github-actions[bot]@users.noreply.github.com"
